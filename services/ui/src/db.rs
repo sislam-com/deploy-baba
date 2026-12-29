@@ -168,6 +168,26 @@ const MIGRATIONS: &[(&str, &str)] = &[
 /// Only `url` and `label` are used for nav rendering (visible links only).
 pub use api_openapi::models::SocialLink;
 
+/// Write a transactionally consistent copy of the SQLite database at `db_path` to `dest`.
+///
+/// Uses `VACUUM INTO`, which reads through SQLite itself: committed changes still
+/// sitting in the `-wal` file are included, and concurrent writers cannot tear the
+/// copy. A plain file read of the main `.db` file guarantees neither under WAL mode.
+/// Any existing file at `dest` is replaced.
+pub fn snapshot_to(db_path: &std::path::Path, dest: &std::path::Path) -> Result<()> {
+    if dest.exists() {
+        std::fs::remove_file(dest)?;
+    }
+    let conn = Connection::open(db_path)?;
+    // Wait for in-flight writers instead of failing immediately with SQLITE_BUSY.
+    conn.busy_timeout(std::time::Duration::from_secs(5))?;
+    let dest_str = dest
+        .to_str()
+        .ok_or_else(|| anyhow::anyhow!("snapshot path is not valid UTF-8: {dest:?}"))?;
+    conn.execute("VACUUM INTO ?1", [dest_str])?;
+    Ok(())
+}
+
 /// Load visible social links using an already-locked connection.
 pub fn load_social_links(conn: &rusqlite::Connection) -> Vec<SocialLink> {
     let mut stmt = match conn
@@ -516,5 +536,52 @@ impl PortfolioDataProvider for Db {
             .collect();
 
         Ok(challenges)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_includes_uncheckpointed_wal_changes_and_is_intact() {
+        let dir = tempfile::tempdir().unwrap();
+        let db_path = dir.path().join("live.db");
+        let snap_path = dir.path().join("snap.db");
+
+        // Writer stays open and auto-checkpointing is disabled, so committed rows
+        // live only in the -wal file: exactly what a raw file copy would miss.
+        let writer = Connection::open(&db_path).unwrap();
+        writer
+            .execute_batch(
+                "PRAGMA journal_mode=WAL;
+                 PRAGMA wal_autocheckpoint=0;
+                 CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT);",
+            )
+            .unwrap();
+        for i in 0..100 {
+            writer
+                .execute("INSERT INTO t (v) VALUES (?1)", [format!("row-{i}")])
+                .unwrap();
+        }
+        let wal_len = std::fs::metadata(dir.path().join("live.db-wal"))
+            .unwrap()
+            .len();
+        assert!(wal_len > 0, "test setup: rows should still be in the WAL");
+
+        // Run twice to also cover replacing an existing snapshot file.
+        snapshot_to(&db_path, &snap_path).unwrap();
+        snapshot_to(&db_path, &snap_path).unwrap();
+
+        let snap = Connection::open(&snap_path).unwrap();
+        let count: i64 = snap
+            .query_row("SELECT COUNT(*) FROM t", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 100);
+        let integrity: String = snap
+            .query_row("PRAGMA integrity_check", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(integrity, "ok");
+        drop(writer);
     }
 }
