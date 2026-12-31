@@ -34,7 +34,7 @@ deploy-baba is a full-stack portfolio platform running on AWS Lambda with near-z
 
 ## Crate Layers
 
-The workspace contains 16 library crates organized in five layers. Each crate solves one problem through trait-based composition with monomorphization (no `dyn` dispatch). See [crate-guide.md](crate-guide.md) for per-crate API documentation.
+The workspace contains 18 crates. Sixteen are organized in the five layers below; the other two are `mcp-rs` (local MCP server) and `service-protocol` (typed messages between Lambda services). Each crate solves one problem through trait-based composition with monomorphization (no `dyn` dispatch). See [crate-guide.md](crate-guide.md) for per-crate API documentation.
 
 ### Config Layer (4 crates)
 
@@ -87,7 +87,7 @@ Retrieval-augmented generation with SQLite FTS5 for hybrid keyword + full-text s
 
 ## Services
 
-Three Lambda functions, each purpose-built for its workload. See [services.md](services.md) for detailed documentation.
+`infra/` defines 11 Lambda functions, each purpose-built for its workload. The table lists the four that are documented so far. See [services.md](services.md) for detailed documentation.
 
 | Service | Runtime | VPC | Purpose |
 |---------|---------|-----|---------|
@@ -96,7 +96,7 @@ Three Lambda functions, each purpose-built for its workload. See [services.md](s
 | `services/email` | lambda_runtime | No | SES email delivery |
 | `services/llm-proxy` | lambda_runtime | No | LLM routing + tool dispatch |
 
-The UI Lambda is the only service that needs VPC access (for EFS-mounted SQLite). Auth, email, and LLM proxy run outside the VPC for direct internet access to Cognito, SES, and Anthropic APIs respectively.
+Of these four, the UI Lambda is the only one that needs VPC access (for EFS-mounted SQLite). Auth, email, and LLM proxy run outside the VPC for direct internet access to Cognito, SES, and Anthropic APIs respectively.
 
 ## Frontend
 
@@ -111,7 +111,7 @@ React 18 SPA built with Vite and TypeScript, styled with Tailwind CSS. The SPA r
 
 21 OpenTofu HCL files in `infra/` provisioning 100+ AWS resources. See [aws-setup.md](aws-setup.md) for setup instructions.
 
-Key resources: 4 Lambda functions, EFS file system + mount targets, 3 S3 buckets (SPA, assets, state), CloudFront distribution with OAC, Cognito user pool, SES email identity, API Gateway HTTP API (POST /api/contact only), VPC endpoints, EventBridge backup schedule, Secrets Manager, SSM Parameter Store, IAM roles + OIDC for CI/CD.
+Key resources: 11 Lambda functions, EFS file system + mount targets, 3 S3 buckets (SPA, assets, state), CloudFront distribution with OAC, Cognito user pool, SES email identity, API Gateway HTTP API (POST /api/contact only), VPC endpoints, EventBridge backup schedule, Secrets Manager, SSM Parameter Store, IAM roles + OIDC for CI/CD.
 
 ## Data Layer
 
