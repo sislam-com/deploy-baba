@@ -154,7 +154,7 @@ Zero-cost Rust portfolio and deployment automation platform hosted on AWS Lambda
 
 ```
 portfolio/
-├── crates/           # 10 library crates (pure Rust, no binaries)
+├── crates/           # 18 crates (mostly libraries; three build a binary)
 ├── services/ui/      # Lambda binary (the deployed service)
 ├── xtask/            # Internal CLI — do NOT call directly
 ├── examples/         # 4 example binaries

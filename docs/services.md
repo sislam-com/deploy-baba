@@ -2,7 +2,7 @@
 
 Last updated: 2026-05-19
 
-deploy-baba runs four Lambda functions, each purpose-built for its workload.
+deploy-baba defines 11 Lambda functions in `infra/`, each purpose-built for its workload. This page covers four: `ui`, `auth`, `email`, and `llm-proxy`. Not yet documented here: `admin`, `agent`, `contact`, `mcp-gateway`, `pdf`, `portfolio`, and `rag`.
 
 ```
                     ┌──────────────┐

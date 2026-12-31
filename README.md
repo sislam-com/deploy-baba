@@ -141,7 +141,7 @@ See [plans/INDEX.md](plans/INDEX.md) for the full project plan and module status
 | Doc | What it covers |
 |-----|---------------|
 | [Architecture](docs/architecture.md) | System overview, crate layers, services, design principles |
-| [Services](docs/services.md) | All 3 Lambda functions, inter-service communication |
+| [Services](docs/services.md) | 4 of the 11 Lambda functions (`ui`, `auth`, `email`, `llm-proxy`), inter-service communication |
 | [Web SPA](docs/web-spa.md) | React frontend, route map, API client, auth |
 | [Database](docs/database.md) | SQLite migrations, schema, upsert convention, backup |
 | [CI/CD](docs/ci-cd.md) | GitHub Actions, OIDC deployment, release tagging |
