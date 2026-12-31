@@ -34,7 +34,7 @@ deploy-baba is a full-stack portfolio platform running on AWS Lambda with near-z
 
 ## Crate Layers
 
-The workspace contains 16 library crates organized in five layers. Each crate solves one problem through trait-based composition with monomorphization (no `dyn` dispatch). See [crate-guide.md](crate-guide.md) for per-crate API documentation.
+The workspace contains 18 crates. Sixteen are organized in the five layers below; the other two are `mcp-rs` (local MCP server) and `service-protocol` (typed messages between Lambda services). Each crate solves one problem through trait-based composition with monomorphization (no `dyn` dispatch). See [crate-guide.md](crate-guide.md) for per-crate API documentation.
 
 ### Config Layer (4 crates)
 

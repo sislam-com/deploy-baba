@@ -36,7 +36,7 @@ Built on a composable crate ecosystem using trait-based composition with monomor
 
 ```
 deploy-baba/
-├── crates/            # 15 library crates (pure Rust, no binaries)
+├── crates/            # 18 crates (mostly libraries; three build a binary)
 ├── services/
 │   ├── ui/            # Main Lambda: Axum API + SQLite + auth
 │   ├── email/         # SES email Lambda (non-VPC)
@@ -146,7 +146,7 @@ See [plans/INDEX.md](plans/INDEX.md) for the full project plan and module status
 | [Database](docs/database.md) | SQLite migrations, schema, upsert convention, backup |
 | [CI/CD](docs/ci-cd.md) | GitHub Actions, OIDC deployment, release tagging |
 | [AWS Setup](docs/aws-setup.md) | IAM, SES, Cognito, bootstrap, deploy workflow |
-| [Crate Guide](docs/crate-guide.md) | Per-crate API reference for all 16 library crates |
+| [Crate Guide](docs/crate-guide.md) | Per-crate API reference for 16 of the 18 crates (not yet `mcp-rs` or `service-protocol`) |
 | [Zero-Cost Philosophy](docs/zero-cost-philosophy.md) | Why generics over `dyn`, why SQLite over RDS |
 | [Skills](docs/skills.md) | Claude Code slash commands for this project |
 
