@@ -70,7 +70,7 @@ The same philosophy extends to infrastructure. Every architectural choice optimi
 | Email | SES ($0.10/1K emails) | SendGrid / Mailgun | Pennies vs $15+ |
 | Observability | SQLite metrics tables ([ADR-025](../plans/adr/ADR-025-sqlite-metrics-collection.md)) | CloudWatch Metrics | $0 vs $0.30/metric/mo |
 
-At low traffic (a portfolio site), the total monthly AWS bill is under $1 — dominated by EFS storage and Secrets Manager.
+At low traffic (a portfolio site), the usage-based services cost well under $1 a month. The fixed costs are higher: an estimated $18 a month for prod alone, or $21 with dev, mostly for two VPC interface endpoints. These are estimates from the resources in `infra/` and us-east-1 list prices, not from a bill, and they exclude LLM API usage.
 
 ## Where We Pay
 
@@ -78,10 +78,12 @@ Not everything is free. These are the non-zero line items:
 
 | Service | Cost | Why we pay |
 |---------|------|-----------|
+| VPC interface endpoints | ~$7.30/endpoint/month (~$14.60 total) | The UI Lambda runs in the VPC to reach EFS, so it needs private access to the Lambda and Secrets Manager APIs. Two endpoints in one AZ, shared by dev and prod, cost less than a NAT Gateway (~$33/month). The S3 gateway endpoint is free. See [`vpc-endpoints.tf`](../infra/vpc-endpoints.tf). |
+| Route 53 | $0.50/hosted zone/month | DNS for the custom domain. |
 | EFS | ~$0.30/GB/month | SQLite needs a persistent filesystem. Lambda's ephemeral `/tmp` doesn't survive across invocations. |
-| Secrets Manager | $0.40/secret/month | Two secrets (PoW key, Anthropic API key). Cheaper than the compliance risk of env vars. |
+| Secrets Manager | $0.40/secret/month | Seven secrets per environment (~$2.80 each for dev and prod), defined in [`secrets.tf`](../infra/secrets.tf). Cheaper than the compliance risk of env vars. |
 | CloudFront | Variable (pennies at low traffic) | CDN is the entry point. Data transfer to the internet is the main cost. |
 | SES | $0.10/1,000 emails | Contact form acknowledgements. Volume is negligible for a portfolio. |
 | S3 | $0.023/GB/month | SPA assets (~5 MB), backups (~3 MB), state file. Under a cent. |
 
-The architecture is designed so that a portfolio site with modest traffic runs within the AWS free tier. Costs only appear if traffic scales — and by then, the revenue justifies the spend.
+The endpoints, secrets, and hosted zone cost the same whether or not anyone visits. Everything else is usage-based and stays within or close to the AWS free tier for a portfolio site with modest traffic, growing only if traffic scales.

@@ -110,7 +110,7 @@ just example 04_infra_types           # Build and serialize a Stack definition
 
 ## Deploy to AWS
 
-The platform runs on AWS Lambda with near-zero cost. Infrastructure is managed with OpenTofu.
+The platform runs on AWS Lambda, where usage-based costs are near zero at low traffic. The main fixed cost is two VPC interface endpoints, about $15 a month; see [Where We Pay](docs/zero-cost-philosophy.md#where-we-pay). Infrastructure is managed with OpenTofu.
 
 ```bash
 just sso-login                   # authenticate via AWS SSO
